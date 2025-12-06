@@ -1,0 +1,171 @@
+/* ======================================= */
+/* 1. ESTILOS BASE Y DE TEXTO (Originales) */
+/* ======================================= */
+
+body{
+    background-color: #ffe8cc;
+    overflow: hidden;
+    
+    
+}
+ 
+strong, h2{
+    color:#957C62 ;
+}
+small{
+    color:#E2B59A;
+}
+
+.texto_cortado{
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical   ;
+    overflow: hidden;
+}
+
+
+
+/* ======================================= */
+/* 2. ESTILOS DE LA LIBRETA Y ANIMACIÓN (Corregidos) */
+/* ======================================= */
+
+.libreta_contenedor{
+    /* La libreta siempre ocupará 100% del padre, PERO se limitará */
+    width: 100%; 
+    
+    /* Mantener la proporción fija (lo que evita la distorsión) */
+    aspect-ratio: 0.85 / 1; 
+
+    /* Límite de tamaño definitivo para evitar que se vea muy grande */
+    max-width: 300px; 
+    max-height: 350px; 
+    
+    position: relative;
+    perspective: 1000px;
+    
+    /* Añadimos margin auto aquí para que se centre en cualquier contenedor 
+       donde se inserte, si tiene un ancho limitado. */
+    margin: 0 auto; 
+}
+
+.libreta_body {
+    width: 100%;
+    height: 100%;
+    background-color: #fff; /* Fondo blanco papel */
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    
+    /* MAGIA CSS: Dos gradientes superpuestos */
+    background-image: 
+        /* 1. La línea roja vertical del margen */
+        linear-gradient(90deg, transparent 39px, #ffcccc 40px, transparent 41px),
+        /* 2. Las rayas azules horizontales */
+        repeating-linear-gradient(transparent, transparent 29px, #cce0ff 30px);
+        
+    /* Esto asegura que el fondo se ajuste bien */
+    background-size: 100% 100%;
+    
+    box-shadow: 5px 5px 15px rgba(0,0,0,0.1); 
+}
+
+.libreta_ojos{
+    position: absolute;
+    /* CAMBIO 1: Usar 'em' para el tamaño. Escalará junto con el texto. */
+    width: 2.5em; /* Tamaño del ojo */
+    height: 2.5em; /* Mismo tamaño para que sea un círculo */
+    background-color: white; 
+    border: 2px solid #333;
+    border-radius: 50%;
+    /* CAMBIO 2: Usar porcentaje (%) para la posición vertical. */
+    top: 15%; 
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+.ojo_izq {
+    /* CAMBIO 3: Usar porcentaje (%) para la posición horizontal. */
+    left: 25%;
+    /* Truco: Usar 'transform' para centrar la posición inicial, si es necesario. */
+}
+
+.ojo_drh {
+    /* CAMBIO 3: Usar porcentaje (%) para la posición horizontal. */
+    right: 25%;
+}
+
+.libreta_pupila { 
+    width: 70%;
+    height: 70%;
+    background-color: black;
+    border-radius: 50%;
+    position: absolute;
+}
+
+/* ======================================= */
+/* 3. LAYOUT RESPONSIVO BASADO EN JAVASCRIPT */
+/* ======================================= */
+
+/* --- Estilos de Escritorio (min-width: 992px) --- */
+/* Por defecto, los contenedores están configurados para escritorio */
+
+.sidebar {
+    /* Mantenemos el ancho fijo/clamp */
+    width: clamp(280px, 30vw, 380px) !important; 
+    
+    /* CAMBIO CRÍTICO: */
+    /* Ya no uses 100vh. Usa 100% para llenar solo el hueco entre header y footer */
+    height: 100% !important; 
+    
+    /* Asegura que el sidebar no se encoja si falta espacio */
+    flex-shrink: 0 !important;
+
+    border-top-right-radius: 30px;
+    border-bottom-right-radius: 30px;
+    overflow: hidden !important;
+}
+/* Media Query: Móvil (max-width: 991px) */
+@media (max-width: 991px) { 
+   
+    /* 1. Oculta el div café (el contenedor de escritorio) */
+    .main-content {
+        display: none !important; /* Usar !important es buena práctica en estos casos de layout */
+    }
+    
+    /* 2. El sidebar toma todo el ancho de la pantalla */
+    .sidebar {
+        width: 100% !important; 
+        /* Es importante asegurar que el alto sea automático para que no exceda la ventana */
+        height: 100vh !important;
+        border-radius: 0%;
+    }
+    
+    /* RECOMENDACIÓN: Mantener el estilo de la libreta simple y sin conflicto */
+    #libreta-animacion {
+        /* JS ya establece el ancho (width: 90%) y el centrado (margin: 20px auto) */
+        padding: 20px;
+        /* No necesitamos el max-width/width aquí, ya que el CSS global y JS lo manejan */
+    }
+    /* Cuando estamos creando una nota (body tiene clase .modo-crear) */
+    
+    body.modo-crear .sidebar {
+        /* Ocultamos el sidebar */
+        display: none !important; 
+    }
+
+    body.modo-crear .main-content {
+        /* Mostramos el formulario a pantalla completa */
+        display: flex !important; 
+        padding: 0 !important; /* Quitamos padding para aprovechar espacio */
+        align-items: flex-start !important; /* Alineamos arriba */
+    }
+
+    /* Hacemos que la tarjeta ocupe el 100% en móvil y quite bordes redondos */
+    body.modo-crear .card {
+        max-width: 100% !important;
+        height: 100%; /* Ocupa toda la altura */
+        border: none !important;
+        border-radius: 0 !important;
+    }
+}

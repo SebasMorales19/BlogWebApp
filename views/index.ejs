@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CapstoneProject</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
+      crossorigin="anonymous"
+    />
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+      crossorigin="anonymous"
+    ></script>
+    <link rel="stylesheet" href="styles/main.css" />
+  </head>
+
+  <body
+    class="d-flex flex-column vh-100 <%= locals.bandera === 'crear' ? 'modo-crear' : '' %>"
+  >
+    <%- include("partials/header.ejs") %>
+
+    <div class="contenedor d-flex flex-grow-1 overflow-hidden">
+      <div
+        class="sidebar d-flex flex-column align-items-stretch flex-shrink-0 bg-body-tertiary"
+        id="sidebar-principal"
+      >
+        <div
+          class="d-flex align-items-center flex-shrink-0 p-3 link-body-emphasis text-decoration-none border-bottom"
+        >
+          <span class="fs-3 fw-bold" style="color: #b77466"
+            >Lista de Notas</span
+          >
+          <a
+            href="/crear"
+            class="ms-auto text-decoration-none"
+            style="color: #b77466"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="28"
+              height="28"
+              fill="currentColor"
+              class="bi bi-plus-circle-fill"
+              viewBox="0 0 16 16"
+            >
+              <path
+                d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8.5 4.5a.5.5 0 0 0-1 0v3h-3a.5.5 0 0 0 0 1h3v3a.5.5 0 0 0 1 0v-3h3a.5.5 0 0 0 0-1h-3v-3z"
+              />
+            </svg>
+          </a>
+        </div>
+
+        <div
+          class="list-group list-group-flush border-bottom scrollarea flex-grow-1"
+          id="lista-notas"
+          style="overflow-y: auto"
+        >
+          <% if (locals.notas && notas.length > 0){ %> <% notas.forEach(nota =>
+          { %>
+          <a
+            href="/editar/<%= nota.id %>"
+            class="list-group-item list-group-item-action py-3 lh-sm"
+            aria-current="true"
+          >
+            <div
+              class="d-flex w-100 align-items-center justify-content-between"
+            >
+              <strong class="mb-1"><%= nota.titulo %> </strong>
+              <small> <%= nota.fecha || "sin fecha " %> </small>
+            </div>
+            <div class="col-10 mb-1 small texto_cortado">
+              <%= nota.contenido %>
+            </div>
+          </a>
+          <% }) %> <% } else { %>
+          <div class="p-3 text-center fw-bold" style="color: #957c62">
+            <p>Aun no tienes notas creadas</p>
+          </div>
+          <% } %>
+        </div>
+      </div>
+
+      <div
+        class="main-content flex-grow-1 p-5 d-flex justify-content-center align-items-center"
+        id="contenedor-escritorio"
+        style="background-color: #ffe8cc"
+      >
+        <% if (locals.bandera === "crear" || locals.bandera === "editar") { %>
+       <%- include("partials/formulario.ejs", { bandera: locals.bandera, notaAEditar: locals.notaAEditar }) %>
+        
+        <% } else { %>
+
+        <div class="libreta_contenedor" id="libreta-animacion">
+          <div class="libreta_body"></div>
+          <div class="libreta_ojos ojo_izq">
+            <div class="libreta_pupila"></div>
+          </div>
+          <div class="libreta_ojos ojo_drh">
+            <div class="libreta_pupila"></div>
+          </div>
+        </div>
+
+        <% } %>
+      </div>
+    </div>
+
+    <%- include("partials/footer.ejs") %>
+
+    <script>
+      function moveNotebook() {
+        const notebook = document.getElementById("libreta-animacion");
+        const desktopContainer = document.getElementById(
+          "contenedor-escritorio"
+        );
+        const mobileContainer = document.getElementById("lista-notas");
+        const desktopBreakpoint = 992;
+
+        if (window.innerWidth < desktopBreakpoint) {
+          if (notebook.parentElement.id !== "lista-notas" && mobileContainer) {
+            mobileContainer.appendChild(notebook);
+            notebook.style.margin = "20px auto";
+          }
+        } else {
+          if (
+            notebook.parentElement.id !== "contenedor-escritorio" &&
+            desktopContainer
+          ) {
+            desktopContainer.appendChild(notebook);
+            notebook.style.margin = "0 auto";
+          }
+        }
+      }
+
+      document.addEventListener("mousemove", (e) => {
+        const pupils = document.querySelectorAll(".libreta_pupila");
+        pupils.forEach((pupil) => {
+          const eye = pupil.parentElement;
+          const eyeRect = eye.getBoundingClientRect();
+          const eyeCenterX = eyeRect.left + eyeRect.width / 2;
+          const eyeCenterY = eyeRect.top + eyeRect.height / 2;
+          const deltaX = e.clientX - eyeCenterX;
+          const deltaY = e.clientY - eyeCenterY;
+          const angle = Math.atan2(deltaY, deltaX);
+          const radius = eye.offsetWidth / 2 - pupil.offsetWidth / 2 - 2;
+          const pupilX = radius * Math.cos(angle);
+          const pupilY = radius * Math.sin(angle);
+          pupil.style.transform = `translate(${pupilX}px, ${pupilY}px)`;
+        });
+      });
+
+      window.onload = function () {
+        moveNotebook();
+      };
+      window.addEventListener("resize", moveNotebook);
+    </script>
+  </body>
+</html>
